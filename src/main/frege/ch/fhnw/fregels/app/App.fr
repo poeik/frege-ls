@@ -27,17 +27,17 @@ startServer :: Logger -> IO ()
 startServer log = do
   log "Started fregels"
   st <- initialState
-  forever (mainLoop st log)
-      `catch` eof log
+  mainLoop st log
+      `catch` reportErr log
       `finally` 
-        log "Shutting down after error occurance" 
+        log "Shutting down after error occurrence" 
           >> System.exit 1
     where
-      eof :: Logger -> EOFException -> IO ()
-      eof log e = log $ "an error occurred" ++ e.getMessage
+      reportErr :: Logger -> Exception -> IO ()
+      reportErr log e = log $ "an exception occurred: " ++ e.getMessage
 
-mainLoop :: ServerState -> (String -> IO ()) -> IO ()
-mainLoop st logger = do 
+mainLoop :: ServerState → (String -> IO ()) -> IO ()
+mainLoop st logger = do
   (length, newMessage) <- readMessage
   (Method method) <-  parseJSON newMessage
   logger ("Received \"" ++ method ++ "\"-message with length: " ++ show length)

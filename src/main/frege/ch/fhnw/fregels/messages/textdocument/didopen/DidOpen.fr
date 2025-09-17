@@ -25,7 +25,6 @@ processDidOpenNotification params = do
   logInfo $ "opened: " ++ show params.textDocument.uri.path
   compileDebounced $ do
     maybeGlobal <- compileFile params.textDocument.uri
-    logInfo $ show (fmap (\g -> g.sub.code.toString) maybeGlobal)
     case maybeGlobal of 
       Just g  -> publishDiagnosticsNotification g (Just params.textDocument.version)
       Nothing -> pure ()

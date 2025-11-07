@@ -1,6 +1,6 @@
 module ch.fhnw.fregels.messages.MessageTypes where
 
-import Data.JSON(FromJSON(fromJSON), ToJSON(toJSON), Value(Struct), field)
+import Data.JSON(FromJSON(fromJSON), ToJSON(toJSON), Value(Struct, String, Number), field)
 
 import ch.fhnw.fregels.messages.initialize.InitializeTypes(InitializeRequestParams, InitializeResult)
 import ch.fhnw.fregels.messages.textdocument.definition.DefinitionTypes(DefinitionRequestParams)
@@ -10,29 +10,30 @@ import ch.fhnw.fregels.messages.textdocument.completion.CompletionTypes(Completi
 import ch.fhnw.fregels.messages.textdocument.hover.HoverTypes(HoverRequestParams, HoverResult)
 import ch.fhnw.fregels.messages.textdocument.didsave.DidSaveTypes(DidSaveNotificationParams)
 import ch.fhnw.fregels.messages.textdocument.publishdiagnostics.PublishDiagnosticsTypes(PublishDiagnosticsParams)
-import ch.fhnw.fregels.messages.GeneralLspTypes(Location, intField)
+import ch.fhnw.fregels.messages.GeneralLspTypes(Location)
 
 -- Messages sent from the client.
-data ClientMessage = InitializeRequest     { id :: Int, initParams       :: InitializeRequestParams } 
-                   | DefinitionRequest     { id :: Int, defParams        :: DefinitionRequestParams }
-                   | CompletionRequest     { id :: Int, completionParams :: CompletionRequestParams }
-                   | HoverRequest          { id :: Int, hoverParams      :: HoverRequestParams } 
-                   | ShutdownRequest       { id :: Int } 
+data ClientMessage = InitializeRequest     { id :: MessageId, initParams       :: InitializeRequestParams } 
+                   | DefinitionRequest     { id :: MessageId, defParams        :: DefinitionRequestParams }
+                   | CompletionRequest     { id :: MessageId, completionParams :: CompletionRequestParams }
+                   | HoverRequest          { id :: MessageId, hoverParams      :: HoverRequestParams } 
+                   | ShutdownRequest       { id :: MessageId } 
                    | DidOpenNotification   {            didOpenParams    :: DidOpenNotificationParams }
                    | DidSaveNotification   {            didSaveParams    :: DidSaveNotificationParams }
                    | DidChangeNotification {            didChangeParams  :: DidChangeNotificationParams }
                    | InitializedNotification
                    | ExitNotification
 
+
 instance FromJSON ClientMessage where
   fromJSON (Struct as) = do
     method <- field "method" as
     case method of 
-      "initialize"              -> InitializeRequest <$> intField "id" as <*> field "params" as
-      "textDocument/definition" -> DefinitionRequest <$> intField "id" as <*> field "params" as
-      "textDocument/completion" -> CompletionRequest <$> intField "id" as <*> field "params" as
-      "textDocument/hover"      -> HoverRequest      <$> intField "id" as <*> field "params" as
-      "shutdown"                -> ShutdownRequest   <$> intField "id" as
+      "initialize"              -> InitializeRequest <$> field "id" as <*> field "params" as
+      "textDocument/definition" -> DefinitionRequest <$> field "id" as <*> field "params" as
+      "textDocument/completion" -> CompletionRequest <$> field "id" as <*> field "params" as
+      "textDocument/hover"      -> HoverRequest      <$> field "id" as <*> field "params" as
+      "shutdown"                -> ShutdownRequest   <$> field "id" as
       "initialized"             -> pure InitializedNotification
       "textDocument/didOpen"    -> DidOpenNotification   <$> field "params" as
       "textDocument/didSave"    -> DidSaveNotification   <$> field "params" as
@@ -42,12 +43,15 @@ instance FromJSON ClientMessage where
         fail $ "Unsupported message with method \"" ++ unsupported ++ "\" received, message: " ++ show as
   fromJSON garbage = fail ("couldn't decode message from: " ++ show garbage)
 
+data MessageId = StringId String | IntId Int
+derive Show MessageId
+
 --- Messages Sent from the Server.
-data ServerMessage = InitializeResponse Int InitializeResult
-                   | DefinitionResponse Int Location 
-                   | CompletionResponse Int CompletionList
-                   | HoverResponse      Int HoverResult
-                   | ShutdownResponse   Int 
+data ServerMessage = InitializeResponse MessageId InitializeResult
+                   | DefinitionResponse MessageId Location 
+                   | CompletionResponse MessageId CompletionList
+                   | HoverResponse      MessageId HoverResult
+                   | ShutdownResponse   MessageId 
                    | PublishDiagnosticsNotification PublishDiagnosticsParams
 
 derive Show ServerMessage
@@ -80,3 +84,12 @@ instance FromJSON Method where
     method <- field "method" as
     pure $ Method method
   fromJSON garbage = fail ("couldn't decode Method: " ++ show garbage)
+
+instance ToJSON MessageId where
+  toJSON (StringId str) = toJSON str
+  toJSON (IntId i)      = toJSON i
+
+instance FromJSON MessageId where
+  fromJSON (String s) = pure . StringId $ s
+  fromJSON (Number i) = pure . IntId . read $ i
+  fromJSON garbage = fail "Not a valid id"

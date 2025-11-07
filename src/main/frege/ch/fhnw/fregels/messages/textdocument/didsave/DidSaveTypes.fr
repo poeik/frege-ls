@@ -10,13 +10,5 @@ data DidSaveNotificationParams = DidSaveNotificationParams {
 
 data TextDocumentIdentifier = TextDocumentIdentifier { uri :: URI }
 
-instance FromJSON TextDocumentIdentifier where
-  fromJSON (Struct as) = fmap TextDocumentIdentifier $ field "uri" as
-  fromJSON garbage     = fail ("couldn't decode TextDocumentIdentifier from: " ++ show garbage)
-
-instance FromJSON DidSaveNotificationParams where
-  fromJSON (Struct as) = do
-    identifier <- field "textDocument" as
-    pure DidSaveNotificationParams { textDocument = identifier }
-  fromJSON garbage     = fail ("couldn't decode DidSaveNotificationParams from: " ++ show garbage)
-
+deriving FromJSON TextDocumentIdentifier 
+deriving FromJSON DidSaveNotificationParams

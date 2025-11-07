@@ -67,78 +67,26 @@ derive Show CompletionOptions
 
 -------------  FromJSON instances ------------- 
 
-instance FromJSON InitializeRequestParams where
-  fromJSON (Struct as) = do
-    processId        <- optional "processId" as
-    clientInfo       <- optional "clientInfo" as
-    workspaceFolders <- optional "workspaceFolders" as
-    rootUri          <- optional "rootUri" as
-    pure InitializeRequestParams {
-      processId        = processId
-    , workspaceFolders = workspaceFolders
-    , rootUri          = rootUri
-    , clientInfo       = clientInfo 
-    }
-  fromJSON garbage = fail ("couldn't decode MsgInitalizeParams from: " ++ show garbage)
-
-instance FromJSON ClientInfo where
-  fromJSON (Struct as) = do
-    name    <- field "name" as
-    version <- field "version" as
-    pure ClientInfo { name, version }
-  fromJSON garbage = fail ("couldn't decode ClientInfo from: " ++ show garbage)
-
-instance FromJSON WorkspaceFolder where
-  fromJSON (Struct as) = do
-    name   <- field "name" as
-    uri    <- field "uri" as
-    pure WorkspaceFolder { name = name, uri = uri}
-  fromJSON garbage = fail ("couldn't decode WorkspaceFolder from: " ++ show garbage)
+deriving FromJSON InitializeRequestParams 
+deriving FromJSON ClientInfo 
+deriving FromJSON WorkspaceFolder 
 
 -------------  ToJSON instances ------------- 
 
-instance ToJSON InitializeResult where
-  toJSON InitializeResult { capabilities, serverInfo } =
-    Struct ( [ 
-               ("capabilities", toJSON capabilities)
-             , ("serverInfo", toJSON serverInfo )
-             ]
-           )
+deriving ToJSON InitializeResult
 
 instance ToJSON ServerInfo where
   toJSON ServerInfo { name, version } =
     Struct ( [ ("name", toJSON name) ]
              ++ maybe [] (\v -> [("version", toJSON v)]) version )
 
-instance ToJSON TextDocumentSyncOptions where
-  toJSON (TextDocumentSyncOptions openClose change save) =
-    Struct [
-      ("openClose", toJSON openClose)
-    , ("change",    toJSON change)
-    , ("save",      toJSON save)
-    ]
+deriving ToJSON TextDocumentSyncOptions 
 
 instance ToJSON TextDocumentSyncKind where
   toJSON None        = Number "0"
   toJSON Full        = Number "1"
   toJSON Incremental = Number "2"
 
-instance ToJSON SaveOptions where
-  toJSON (SaveOptions includeText) = 
-    Struct [("includeText", toJSON includeText)]
-
-instance ToJSON CompletionOptions where
-  toJSON (CompletionOptions triggerCharacters resolveProvider) = 
-    Struct [
-      ("triggerCharacters", toJSON triggerCharacters)
-    , ("resolveProvider", toJSON resolveProvider)
-    ]
-
-instance ToJSON ServerCapabilities where
-  toJSON (ServerCapabilities definitionProvider textDocumentSync completionProvider hoverProvider) = 
-    Struct [
-      ("definitionProvider", toJSON definitionProvider)
-    , ("textDocumentSync"  , toJSON textDocumentSync)
-    , ("completionProvider", toJSON completionProvider)
-    , ("hoverProvider"     , toJSON hoverProvider)
-    ]
+deriving ToJSON SaveOptions 
+deriving ToJSON CompletionOptions
+deriving ToJSON ServerCapabilities

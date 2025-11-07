@@ -104,29 +104,13 @@ instance FromJSON URI where
   fromJSON (String uri) = pure $ URI.fromString uri
   fromJSON garbage = fail ("couldn't decode URI from: " ++ show garbage)
 
-instance FromJSON TextDocument where
-  fromJSON (Struct as) = TextDocument <$> field "uri" as
-  fromJSON garbage = fail ("couldn't decode TextDocument from: " ++ show garbage)
-
+deriving FromJSON TextDocument 
 instance FromJSON FileVersion where
   fromJSON (Number version) = pure $ FileVersion (read version)
   fromJSON garbage = fail ("couldn't decode TextDocument from: " ++ show garbage)
 
-instance FromJSON TextDocumentItem where
-  fromJSON (Struct as) =
-    TextDocumentItem
-      <$> field "uri" as
-      <*> field "languageId" as
-      <*> field "version" as
-      <*> field "text" as
-  fromJSON garbage = fail ("couldn't decode TextDocumentItem from: " ++ show garbage)
-
-instance FromJSON Location where
-  fromJSON (Struct as) =
-    Location 
-      <$> field "uri" as
-      <*> field "range" as
-  fromJSON garbage = fail ("couldn't decode Location from: " ++ show garbage)
+deriving FromJSON TextDocumentItem
+deriving FromJSON Location
 
 instance FromJSON Position where
   fromJSON (Struct as) = do
@@ -138,12 +122,7 @@ instance FromJSON Position where
     pure Position { line, character  }
   fromJSON garbage = fail ("couldn't decode Position from: " ++ show garbage)
 
-instance FromJSON Range where
-  fromJSON (Struct as) =
-    Range
-      <$> field "start" as
-      <*> field "end" as
-  fromJSON garbage = fail ("couldn't decode Range from: " ++ show garbage)
+deriving FromJSON Range 
 
 ------------- ToJSON instances ------------- 
 
@@ -152,11 +131,7 @@ instance ToJSON URI where
     where 
       withFileScheme = (++) "file://" 
 
-instance ToJSON Location where
-  toJSON Location { uri, range } =
-    Struct [ ("uri", toJSON uri)
-           , ("range", toJSON range)
-           ]
+deriving ToJSON Location 
 
 instance ToJSON Position where
   toJSON Position { line, character } =
@@ -167,17 +142,9 @@ instance ToJSON Position where
            , ("character", toJSON $ character - 1)
            ]
 
-instance ToJSON Range where
-  toJSON Range { start, end } =
-    Struct [ ("start", toJSON start)
-           , ("end",   toJSON end)
-           ]
+deriving ToJSON Range
 
-instance ToJSON MarkupContent where
-  toJSON MarkupContent { kind, value } =
-    Struct [ ("kind",  toJSON kind)
-           , ("value", toJSON value)
-           ]
+deriving ToJSON MarkupContent 
 
 instance ToJSON MarkupKind where
   toJSON PlainText = toJSON "plaintext"

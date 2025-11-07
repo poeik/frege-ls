@@ -9,10 +9,4 @@ data DefinitionRequestParams = DefinitionRequestParams {
   textDocument :: TextDocument
 }
 
-instance FromJSON DefinitionRequestParams where
-  fromJSON (Struct as) = do
-    position     <- field "position" as
-    textDocument <- field "textDocument" as
-    pure DefinitionRequestParams { position, textDocument }
-  fromJSON garbage = fail ("couldn't decode DefinitionRequestParams from: " ++ show garbage)
-
+deriving FromJSON DefinitionRequestParams

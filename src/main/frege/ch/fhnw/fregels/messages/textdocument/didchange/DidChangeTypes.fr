@@ -21,23 +21,6 @@ data VersionedTextDocumentIdentifier = VersionedTextDocumentIdentifier {
 }
 derive Show VersionedTextDocumentIdentifier
 
-instance FromJSON TextDocumentContentChangeEvent where
-  fromJSON (Struct as) = do
-    text     <- field "text" as
-    pure TextDocumentContentChangeEvent { text }
-  fromJSON garbage = fail ("couldn't decode TextDocumentContentChangeEvent from: " ++ show garbage)
-
-instance FromJSON VersionedTextDocumentIdentifier where
-  fromJSON (Struct as) = do
-    version <- field "version" as
-    uri     <- field "uri" as
-    pure VersionedTextDocumentIdentifier { version, uri }
-  fromJSON garbage = fail ("couldn't decode VersionedTextDocumentIdentifier from: " ++ show garbage)
-
-instance FromJSON DidChangeNotificationParams where
-  fromJSON (Struct as) = do
-    textDocument   <- field "textDocument" as
-    contentChanges <- field "contentChanges" as
-    pure DidChangeNotificationParams { textDocument, contentChanges }
-  fromJSON garbage = fail ("couldn't decode DidChangeNotificationParams from: " ++ show garbage)
-
+deriving FromJSON TextDocumentContentChangeEvent 
+deriving FromJSON VersionedTextDocumentIdentifier 
+deriving FromJSON DidChangeNotificationParams 

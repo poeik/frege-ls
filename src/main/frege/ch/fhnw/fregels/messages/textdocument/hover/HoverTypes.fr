@@ -16,14 +16,5 @@ data HoverResult = HoverResult {
 }
 derive Show HoverResult
 
-instance FromJSON HoverRequestParams where
-  fromJSON (Struct as) = HoverRequestParams <$> field "textDocument" as <*> field "position" as
-  fromJSON garbage     = fail ("couldn't decode HoverRequestParams from: " ++ show garbage)
-
-instance ToJSON HoverResult where
-  toJSON HoverResult { contents, range } =
-    Struct [
-      ("contents", toJSON contents)
-    , ("range",    toJSON range)
-    ]
-
+deriving FromJSON HoverRequestParams
+deriving ToJSON HoverResult

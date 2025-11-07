@@ -9,7 +9,7 @@ dependencies {
 }
 
 frege {
-    version     = '3.25.84'
+    version     = '3.25.86'
     release     = '3.25alpha'
     mainModule  = 'ch.fhnw.fregels.Main' // see runFrege task
     replModule  = 'ch.fhnw.fregels.Main' // see replFrege task

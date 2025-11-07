@@ -29,14 +29,7 @@ instance ToJSON DiagnosticSeverity where
   toJSON Information = toJSON 3
   toJSON Hint        = toJSON 4
 
-instance ToJSON Diagnostic where
-  toJSON (Diagnostic range severity message source) =
-    Struct [
-      ("range"   , toJSON range)
-    , ("severity", toJSON severity)
-    , ("message" , toJSON message)
-    , ("source"  , toJSON source)
-    ]
+deriving ToJSON Diagnostic
 
 instance ToJSON PublishDiagnosticsParams where
   toJSON (PublishDiagnosticsParams uri version diagnostics) =

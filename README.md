@@ -15,6 +15,20 @@ This is the repository of an implementation of the [Language Server Protocol](ht
 > Therefore, always use the file path relative to `FREGE_LS_SOURCE_DIR` as
 > module name.
 
+### Java interoperability
+
+#### Accessing Java files
+
+If you want to access Java files along with your Frege code make sure to put
+the Java code in `./src/main/java` or into the directory stated in the
+environment variable `FREGE_LS_JAVA_SOURCE_DIR`.
+
+#### Accessing Jars
+
+If you want to use external Jar files along with your Frege code make sure to put
+them under the `./lib` folder or into the directory stated in the
+environment variable `FREGE_LS_EXTRA_CLASSPATH`.
+
 ## Setup
 
 You need Java & Gradle to compile and run the code.
